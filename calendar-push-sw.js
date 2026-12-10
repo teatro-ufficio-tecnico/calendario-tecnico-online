@@ -29,6 +29,24 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+
+  const target = notificationURL(event.notification.data || {});
+  target.searchParams.set('_notifica', String(Date.now()));
+
+  event.waitUntil((async () => {
+    try {
+      const opened = await self.clients.openWindow(target.href);
+      if (opened) {
+        try {
+          await opened.focus();
+        } catch {}
+      }
+    } catch (error) {
+      console.error('Apertura notifica non riuscita', error);
+    }
+  })());
+});
+  event.notification.close();
   const target = notificationURL(event.notification.data || {});
   // Una nuova navigazione ricarica i dati e riesegue l'apertura di ?evento=ID.
   target.searchParams.set('_notifica', String(Date.now()));
